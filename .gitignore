@@ -1,0 +1,21 @@
+# Build artifacts hasil kompilasi Cargo (berukuran ratusan MB hingga GB)
+/target
+
+# Environment variables rahasia (jangan pernah commit kredensial)
+.env
+.env.*
+!.env.example
+
+# File backup otomatis dari compiler rustc / cargo fix
+**/*.rs.bk
+
+# IDE & Editor (opsional jika tim menggunakan editor berbeda)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# File log lokal & sistem operasi
+*.log
+.DS_Store
+Thumbs.db
