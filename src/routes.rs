@@ -1,17 +1,44 @@
-use axum::{Json, Router, routing::get};
-use serde_json::{Value, json};
+use std::time::Instant;
 
-pub fn create_router() -> Router {
+use axum::{
+    Json, Router,
+    extract::State,
+    http::StatusCode,
+    routing::get,
+};
+use serde_json::{Value, json};
+use sqlx::PgPool;
+
+pub fn create_router(pool: PgPool) -> Router {
     Router::new()
         .route("/", get(root))
         .route("/health", get(health_check))
+        .with_state(pool)
 }
 
 async fn root() -> &'static str {
     "Welcome to Rust API Boilerplate"
 }
 
-async fn health_check() -> Json<Value> {
-    Json(json!({ "status": "ok" }))
-}
+async fn health_check(State(pool): State<PgPool>) -> (StatusCode, Json<Value>) {
+    let started = Instant::now();
+    let db_up = sqlx::query("SELECT 1").execute(&pool).await.is_ok();
+    let latency_ms = started.elapsed().as_millis() as u64;
 
+    let code = if db_up {
+        StatusCode::OK
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    };
+
+    let body = json!({
+        "status": if db_up { "ok" } else { "degraded" },
+        "database": {
+            "status": if db_up { "up" } else { "down" },
+            "latency_ms": latency_ms,
+            "pool_size": pool.size(),
+        }
+    });
+
+    (code, Json(body))
+}
