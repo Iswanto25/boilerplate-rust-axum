@@ -7,17 +7,25 @@ pub struct Env {
     pub app_port: u16,
     pub rust_log: String,
     pub database_url: String,
+    pub jwt_secret: String,
 }
 
 impl Env {
     pub fn from_env() -> Self {
         dotenvy::dotenv().ok();
 
+        let jwt_secret = get_env_required("JWT_SECRET");
+        assert!(
+            jwt_secret.len() >= 32,
+            "Environment variable JWT_SECRET minimal 32 karakter"
+        );
+
         Self {
             app_host: get_env_or("APP_HOST", "0.0.0.0"),
             app_port: get_env_parsed("APP_PORT", "8080"),
             rust_log: get_env_or("RUST_LOG", "info"),
             database_url: get_env_required("DATABASE_URL"),
+            jwt_secret,
         }
     }
 }

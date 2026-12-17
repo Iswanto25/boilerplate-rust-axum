@@ -5,7 +5,7 @@ mod features;
 mod lib;
 mod routes;
 
-use config::database::connect_db;
+use config::{AppState, database::connect_db};
 use lib::env::Env;
 use tracing_subscriber::EnvFilter;
 
@@ -21,7 +21,10 @@ async fn main() {
 
     let pool = connect_db(&env.database_url).await;
 
-    let app = routes::create_router(pool);
+    let app = routes::create_router(AppState {
+        pool,
+        jwt_secret: env.jwt_secret,
+    });
 
     let addr = format!("{}:{}", env.app_host, env.app_port);
     let listener = tokio::net::TcpListener::bind(&addr)
