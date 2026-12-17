@@ -1,4 +1,5 @@
 mod config;
+mod features;
 #[allow(special_module_name)]
 #[path = "lib/mod.rs"]
 mod lib;
@@ -19,14 +20,6 @@ async fn main() {
         .init();
 
     let pool = connect_db(&env.database_url).await;
-    let db = pool.connect_options();
-    tracing::info!(
-        host = db.get_host(),
-        port = db.get_port(),
-        database = db.get_database().unwrap_or("(default)"),
-        pool_size = pool.size(),
-        "Connected to database"
-    );
 
     let app = routes::create_router(pool);
 

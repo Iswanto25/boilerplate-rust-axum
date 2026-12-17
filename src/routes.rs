@@ -9,10 +9,13 @@ use axum::{
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
+use crate::features::auth::routes::auth_routes;
+
 pub fn create_router(pool: PgPool) -> Router {
     Router::new()
         .route("/", get(root))
         .route("/health", get(health_check))
+        .nest("/auth", auth_routes())
         .with_state(pool)
 }
 
