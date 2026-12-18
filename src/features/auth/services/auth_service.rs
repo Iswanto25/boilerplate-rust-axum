@@ -7,7 +7,7 @@ use jsonwebtoken::{EncodingKey, Header, encode};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
-use super::repositories;
+use crate::features::auth::repositories;
 
 const TOKEN_TTL_HOURS: i64 = 24;
 const MIN_PASSWORD_LEN: usize = 8;
@@ -62,9 +62,7 @@ impl AuthService {
             return Err("Email tidak valid".to_string());
         }
         if password.len() < MIN_PASSWORD_LEN {
-            return Err(format!(
-                "Password minimal {MIN_PASSWORD_LEN} karakter"
-            ));
+            return Err(format!("Password minimal {MIN_PASSWORD_LEN} karakter"));
         }
 
         let password_hash = Argon2::default()

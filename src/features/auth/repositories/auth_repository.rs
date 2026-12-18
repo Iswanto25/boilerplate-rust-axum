@@ -1,6 +1,7 @@
-use sqlx::PgPool;
+use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
+#[derive(Debug, FromRow)]
 pub struct UserRecord {
     pub id: Uuid,
     pub email: String,
@@ -11,18 +12,10 @@ pub async fn find_user_by_email(
     pool: &PgPool,
     email: &str,
 ) -> Result<Option<UserRecord>, sqlx::Error> {
-    let row = sqlx::query_as::<_, (Uuid, String, String)>(
-        "SELECT id, email, password FROM users WHERE email = $1",
-    )
-    .bind(email)
-    .fetch_optional(pool)
-    .await?;
-
-    Ok(row.map(|(id, email, password)| UserRecord {
-        id,
-        email,
-        password,
-    }))
+    sqlx::query_as::<_, UserRecord>("SELECT id, email, password FROM users WHERE email = $1")
+        .bind(email)
+        .fetch_optional(pool)
+        .await
 }
 
 pub async fn create_user(

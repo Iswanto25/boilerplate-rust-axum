@@ -1,22 +1,9 @@
 use axum::{Json, extract::State, http::StatusCode};
-use serde::{Deserialize, Serialize};
 
 use crate::config::AppState;
 
-use super::services::AuthService;
-
-#[derive(Deserialize)]
-pub struct AuthPayload {
-    pub email: String,
-    pub password: String,
-}
-
-#[derive(Serialize)]
-pub struct AuthResponse {
-    pub message: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub token: Option<String>,
-}
+use crate::features::auth::dto::{AuthPayload, AuthResponse};
+use crate::features::auth::services::AuthService;
 
 pub async fn login(
     State(state): State<AppState>,

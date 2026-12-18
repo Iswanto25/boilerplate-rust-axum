@@ -32,7 +32,5 @@ async fn main() {
         .expect("Failed to bind address");
 
     tracing::info!("Server listening on {}", addr);
-    axum::serve(listener, app)
-        .await
-        .expect("Server error");
+    axum::serve(listener, app).await.expect("Server error");
 }

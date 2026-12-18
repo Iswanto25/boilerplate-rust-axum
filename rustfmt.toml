@@ -1,0 +1,5 @@
+# Contoh opsi stabil di rustfmt
+max_width = 150
+hard_tabs = false
+tab_spaces = 4
+newline_style = "Unix"
