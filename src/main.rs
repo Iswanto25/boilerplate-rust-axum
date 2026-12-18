@@ -14,9 +14,7 @@ async fn main() {
     let env = Env::from_env();
 
     tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(&env.rust_log)),
-        )
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(&env.rust_log)))
         .init();
 
     let pool = connect_db(&env.database_url).await;
@@ -27,9 +25,7 @@ async fn main() {
     });
 
     let addr = format!("{}:{}", env.app_host, env.app_port);
-    let listener = tokio::net::TcpListener::bind(&addr)
-        .await
-        .expect("Failed to bind address");
+    let listener = tokio::net::TcpListener::bind(&addr).await.expect("Failed to bind address");
 
     tracing::info!("Server listening on {}", addr);
     axum::serve(listener, app).await.expect("Server error");

@@ -7,10 +7,7 @@ pub async fn connect_db(database_url: &str) -> PgPool {
         .await
         .expect("Gagal terhubung ke database PostgreSQL");
 
-    sqlx::migrate!()
-        .run(&pool)
-        .await
-        .expect("Gagal menjalankan migrasi database");
+    sqlx::migrate!().run(&pool).await.expect("Gagal menjalankan migrasi database");
 
     let db = pool.connect_options();
     tracing::info!(

@@ -22,25 +22,16 @@ pub struct Claims {
 pub struct AuthService;
 
 impl AuthService {
-    pub async fn login(
-        pool: &PgPool,
-        jwt_secret: &str,
-        email: &str,
-        password: &str,
-    ) -> Result<String, String> {
+    pub async fn login(pool: &PgPool, jwt_secret: &str, email: &str, password: &str) -> Result<String, String> {
         let user = match repositories::find_user_by_email(pool, email).await {
             Ok(Some(user)) => user,
             Ok(None) => return Err("Email atau password salah".to_string()),
             Err(e) => return Err(format!("Database error: {e}")),
         };
 
-        let parsed_hash = PasswordHash::new(&user.password)
-            .map_err(|_| "Password hash tidak valid".to_string())?;
+        let parsed_hash = PasswordHash::new(&user.password).map_err(|_| "Password hash tidak valid".to_string())?;
 
-        if Argon2::default()
-            .verify_password(password.as_bytes(), &parsed_hash)
-            .is_err()
-        {
+        if Argon2::default().verify_password(password.as_bytes(), &parsed_hash).is_err() {
             return Err("Email atau password salah".to_string());
         }
 
@@ -51,8 +42,7 @@ impl AuthService {
             exp,
         };
 
-        let key = EncodingKey::from_secret(jwt_secret.as_bytes())
-            .map_err(|e| format!("Gagal membuat encoding key: {e}"))?;
+        let key = EncodingKey::from_secret(jwt_secret.as_bytes()).map_err(|e| format!("Gagal membuat encoding key: {e}"))?;
 
         encode(&Header::default(), &claims, &key).map_err(|e| format!("Gagal membuat token: {e}"))
     }
@@ -74,12 +64,7 @@ impl AuthService {
 
         match repositories::create_user(pool, name, email, &password_hash).await {
             Ok(_) => Ok(format!("Registrasi berhasil untuk {email}")),
-            Err(e)
-                if e.as_database_error()
-                    .is_some_and(|db_err| db_err.is_unique_violation()) =>
-            {
-                Err("Email sudah terdaftar".to_string())
-            }
+            Err(e) if e.as_database_error().is_some_and(|db_err| db_err.is_unique_violation()) => Err("Email sudah terdaftar".to_string()),
             Err(e) => Err(format!("Database error: {e}")),
         }
     }

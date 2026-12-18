@@ -24,11 +24,7 @@ async fn health_check(State(state): State<AppState>) -> (StatusCode, Json<Value>
     let db_up = sqlx::query("SELECT 1").execute(pool).await.is_ok();
     let latency_ms = started.elapsed().as_millis() as u64;
 
-    let code = if db_up {
-        StatusCode::OK
-    } else {
-        StatusCode::SERVICE_UNAVAILABLE
-    };
+    let code = if db_up { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
 
     let body = json!({
         "status": if db_up { "ok" } else { "degraded" },

@@ -15,10 +15,7 @@ impl Env {
         dotenvy::dotenv().ok();
 
         let jwt_secret = get_env_required("JWT_SECRET");
-        assert!(
-            jwt_secret.len() >= 32,
-            "Environment variable JWT_SECRET minimal 32 karakter"
-        );
+        assert!(jwt_secret.len() >= 32, "Environment variable JWT_SECRET minimal 32 karakter");
 
         Self {
             app_host: get_env_or("APP_HOST", "0.0.0.0"),
