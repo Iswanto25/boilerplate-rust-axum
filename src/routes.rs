@@ -36,9 +36,9 @@ async fn health_check(State(state): State<AppState>) -> ApiResponse<Value> {
         db_up,
         message,
         Some(json!({
-                "status": if db_up { "up" } else { "down" },
-                "latency_ms": latency_ms,
-                "pool_size": pool.size(),
+            "status": if db_up { "up" } else { "down" },
+            "latency_ms": latency_ms,
+            "pool_size": pool.size(),
         })),
     )
 }
